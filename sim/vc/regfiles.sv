@@ -343,3 +343,41 @@ endmodule
 
 `endif /* VC_REGFILES_V */
 
+
+//------------------------------------------------------------------------
+// Register file with 3 read port and r0 == 0
+//------------------------------------------------------------------------
+module vc_Regfile_3r1w_zero
+(
+  input  logic        clk,
+  input  logic        reset,
+
+  input  logic  [4:0] read_addr0,
+  output logic [31:0] read_data0,
+
+  input  logic  [4:0] read_addr1,
+  output logic [31:0] read_data1,
+
+  input  logic  [4:0] read_addr2,
+  output logic [31:0] read_data2,
+
+  input  logic        write_en, 
+  input  logic  [4:0] write_addr,
+  input  logic [31:0] write_data
+);
+
+  logic [p_data_nbits-1:0] rfile[p_num_entries-1:0];
+
+  // Write on positive clock edge
+  always_ff @( posedge clk )
+    if ( write_en )
+      rfile[write_addr] <= write_data;
+
+  // Combinational read, we return 0 value when read address is 0
+  assign rd_data0 = ( rd_addr0 == 5'd0 ) ? 32'd0 : rfile[read_addr0];
+  assign rd_data1 = ( rd_addr1 == 5'd0 ) ? 32'd0 : rfile[read_addr1];
+
+  // Third read port reserved for csrw instructions in OOO processor
+  assign rd_data2 = ( rd_addr2 == 5'd0 ) ? 32'd0 : rfile[read_addr2];
+
+endmodule
