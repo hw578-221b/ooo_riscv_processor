@@ -3,9 +3,11 @@
 
 module ROB
 #(
+  // pass the type from Dpath into ROB so both modules share the exact specialized type
+  parameter type rob_entry_t,
+  
   parameter p_preg_num = 41,
   parameter p_rob_entry_num = 16,
-
   // parameters not meant to be set outside this module
   parameter rob_idx_nbits = $clog2(p_rob_entry_num),
   parameter preg_addr_nbits = $clog2(p_preg_num)
@@ -13,7 +15,7 @@ module ROB
   input  logic clk,
   input  logic reset,
 
-  // ROB allocation (enqueue) in D stage
+  // ROB allocation (enqueue, single issue) in D stage
   input  logic enq_val,  // set high in D stage
   output logic enq_rdy,  // stall the pipeline when ROB is full
   input  rob_entry_t enq_msg,
@@ -21,12 +23,12 @@ module ROB
   // for insts to track their the ROB entry
   output logic [rob_idx_nbits-1:0] tail,
   
-  // ROB write in W stage, wren =1 and set pending field of wr_idx entry from 1 to 0
+  // ROB write in W stage (single issue), wren =1 and set pending field of wr_idx entry from 1 to 0
   input  logic wen,
   input  logic [rob_idx_nbits-1:0] wr_idx,
 
-  // ROB read & dealloc in C stage, output head entry data when it's not pending
-  // RT and ST need to update from rd_data when commit is high!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  // ROB read & dealloc in C stage (single issue), output head entry data when it's not pending
+  // ART and FL need to update from rd_data when commit is high!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   output  logic commit,
   output  rob_entry_t rd_data,
 
@@ -49,7 +51,8 @@ logic head_ready, commit_general, commit_csrw_p, commit_csrw_s;
 logic [rob_idx_nbits-1:0] head;
 
 assign enq_fire = enq_val && enq_rdy;
-assign enq_rdy = !reset && !full;
+// accounts for same cycle dequeue when full!
+assign enq_rdy = !reset && (!full || commit);
 // this enable ROB to hold p_rob_entry_num entries instead of (p_rob_entry_num-1) entries
 // use a register full if enq_rdy become one of the critical path
 assign full = (head == tail) && rd_data.valid;
@@ -113,8 +116,9 @@ endmodule
 // assemble ROB enqueue message in D stage
 module ROB_msg_asm
 #(
+  // pass the type from Dpath into ROB so both modules share the exact specialized type
+  parameter type rob_entry_t,
   parameter p_preg_num = 41,
-
   // parameters not meant to be set outside this module
   parameter preg_addr_nbits = $clog2(p_preg_num)
 )(
