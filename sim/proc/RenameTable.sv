@@ -39,6 +39,7 @@ logic [preg_addr_nbits-1:0] entries [0:31];
 assign rs1_preg = entries[rs1_areg];
 assign rs2_preg = entries[rs2_areg];
 // dst rename logic, x0 will be renamed to p0 which is always 0!
+// when dst_valid=0,rd_preg will still get the free preg value but won't be accepted by ctrl unit!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 assign rd_preg = (rd_areg == 5'd0)? '0 : free_preg;
 assign ppreg = (rd_areg == 5'd0)? '0 : entries[rd_areg];
 
@@ -63,7 +64,7 @@ assert_x0_mapping: assert property (
 assert_dst_invalid_when_x0: assert property (
   @(posedge clk) disable iff (reset)
   dst_valid |-> (rd_areg != 5'd0)
-) else $fatal(1, "dst_valid is 1 when rd is x0!")
+) else $fatal(1, "dst_valid is 1 when rd is x0!");
 
 `endif
 

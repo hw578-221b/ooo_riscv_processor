@@ -10,6 +10,9 @@
 scripts/work
 build*/
 /build/
+!/sim/build/
+/sim/build/*
+!/sim/build/Makefile
 autom4te.cache/
 __pycache__/
 *.py[cod]
