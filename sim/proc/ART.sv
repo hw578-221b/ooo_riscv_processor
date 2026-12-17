@@ -41,6 +41,20 @@ always_ff @(posedge clk) begin
   end
 end
 
+`ifndef SYNTHESIS
+
+assert_x0_dst_valid_0: assert property (
+  @(posedge clk) disable iff (reset)
+  (areg == '0) |-> (dst_valid == 0)
+) else $fatal(1, "dst_valid is not 0 when rd_areg is x0!");
+
+assert_x0_with_p0: assert property (
+  @(posedge clk) disable iff (reset)
+  (areg == '0) |-> (preg == '0)
+) else $fatal(1, "Corresponding preg is not p0 when rd_areg is x0!");
+
+`endif /* SYNTHESIS */
+
 
 endmodule
 

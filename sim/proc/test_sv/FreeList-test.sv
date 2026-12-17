@@ -86,9 +86,9 @@ module Top ();
     t.test_case_end();
   endtask
 
-  task test_case_3_spontaneous_behavior();
+  task test_case_3_simultaneous_behavior();
 
-    t.test_case_begin("test_case_3_spontaneous_behavior");
+    t.test_case_begin("test_case_3_simultaneous_behavior");
 
     //     deq_rdy enq_val enq_preg  deq_val free_preg
     for(int i=1; i<10; i=i+1) begin
@@ -140,7 +140,7 @@ module Top ();
 
     if (t.n == 0 || t.n == 1) test_case_1_basic();
     if (t.n == 0 || t.n == 2) test_case_2_empty();
-    if (t.n == 0 || t.n == 3) test_case_3_spontaneous_behavior();
+    if (t.n == 0 || t.n == 3) test_case_3_simultaneous_behavior();
     if (t.n == 0 || t.n == 4) test_case_4_empty_bypass();
     if (t.n == 5) test_case_5_overflow_error();
 

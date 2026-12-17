@@ -193,10 +193,10 @@ module Top ();
     t.test_case_end();
   endtask
 
-  task automatic test_case_3_spontanous_event();
+  task automatic test_case_3_simultaneous_event();
     rob_entry_t msg0, msg1, msg2, msg3;
 
-    t.test_case_begin("test_case_3_spontanous_event");
+    t.test_case_begin("test_case_3_simultaneous_event");
     //         csrw dst_v preg areg ppreg
     msg0 = asm( 0,   1,    32,  5,   5 );
     msg1 = asm( 0,   1,    33,  6,   6 );
@@ -291,7 +291,7 @@ module Top ();
     
     if (t.n == 0 || t.n == 1) test_case_1_basic();
     if (t.n == 0 || t.n == 2) test_case_2_write_tail_first();
-    if (t.n == 0 || t.n == 3) test_case_3_spontanous_event();
+    if (t.n == 0 || t.n == 3) test_case_3_simultaneous_event();
     if (t.n == 0 || t.n == 4) test_case_4_csrw_1();
     if (t.n == 0 || t.n == 5) test_case_5_csrw_2();
     if (t.n == 0 || t.n == 6) test_case_6_rob_full_and_wrap();

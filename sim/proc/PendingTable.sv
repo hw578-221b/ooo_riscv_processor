@@ -50,7 +50,7 @@ end
 
 assert_no_write_collosion: assert property (
   @(posedge clk) disable iff (reset)
-  (wen_D && wen_W && (waddr_D != '0) && (wadd_W != '0)) |-> (waddr_D != waddr_W)
+  (wen_D && wen_W && (waddr_D != '0) && (waddr_W != '0)) |-> (waddr_D != waddr_W)
 ) else $fatal(1, "D and W write to the same preg pending bit in PT!");
 
 assert_p0_not_pending: assert property (
